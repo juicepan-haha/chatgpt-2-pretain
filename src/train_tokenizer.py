@@ -14,9 +14,9 @@ def parse_args():
                         help="数据文件格式：json(含jsonl) / parquet / text")
     parser.add_argument("--data_files", type=str, required=True, help="数据文件 glob 路径，如 './data/raw/*.jsonl'")
     parser.add_argument("--text_col", type=str, default="text", help="纯文本所在列名")
-    parser.add_argument("--max_samples", type=int, default=300000, help="用于训练分词器的最大样本数（0 表示全量）")
+    parser.add_argument("--max_samples", type=int, default=50000, help="用于训练分词器的最大样本数（0 表示全量，5万条足够覆盖32k词表）")
     parser.add_argument("--vocab_size", type=int, default=32000, help="词表大小，中文推荐 32000")
-    parser.add_argument("--min_frequency", type=int, default=2, help="最小词频")
+    parser.add_argument("--min_frequency", type=int, default=3, help="最小词频")
     parser.add_argument("--output_dir", type=str, default="./outputs/tokenizer", help="分词器保存目录")
     return parser.parse_args()
 
@@ -59,7 +59,11 @@ def main():
             yield [t for t in batch if isinstance(t, str) and t.strip()]
 
     bpe = Tokenizer(models.BPE())
-    bpe.pre_tokenizer = pre_tokenizers.ByteLevel(add_prefix_space=False)
+    # 先按标点切分，避免无空格中文长句产生千万级超长“词”导致训练分词器时 CPU 内存 OOM
+    bpe.pre_tokenizer = pre_tokenizers.Sequence([
+        pre_tokenizers.Punctuation(),
+        pre_tokenizers.ByteLevel(add_prefix_space=False),
+    ])
     bpe.decoder = decoders.ByteLevel()
 
     trainer = trainers.BpeTrainer(

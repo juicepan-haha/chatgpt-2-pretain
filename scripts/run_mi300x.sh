@@ -26,6 +26,7 @@ python src/train_tokenizer.py \
   --data_format "${DATA_FORMAT}" \
   --data_files "${DATA_GLOB}" \
   --text_col "${TEXT_COL}" \
+  --max_samples 50000 \
   --vocab_size 32000 \
   --output_dir ./outputs/tokenizer
 
