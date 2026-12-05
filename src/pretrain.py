@@ -51,8 +51,10 @@ def parse_args():
     parser.add_argument("--eval_steps", type=int, default=200)
     parser.add_argument("--save_steps", type=int, default=200)
     parser.add_argument("--save_total_limit", type=int, default=5)
-    parser.add_argument("--bf16", action="store_true", default=True, help="启用 BF16（MI300X 强烈推荐）")
+    parser.add_argument("--bf16", action="store_true", default=True, help="启用 BF16（MI300X / A10 强烈推荐）")
     parser.add_argument("--no_bf16", action="store_false", dest="bf16", help="关闭 BF16")
+    parser.add_argument("--gradient_checkpointing", action="store_true", default=False,
+                        help="开启梯度检查点以大幅降低显存占用（适合 24G 卡跑 medium 模型）")
     parser.add_argument("--resume_from_checkpoint", type=str, default=None, help="断点续训路径")
     parser.add_argument("--seed", type=int, default=42)
     return parser.parse_args()
@@ -150,6 +152,7 @@ def main():
         warmup_ratio=args.warmup_ratio,
         lr_scheduler_type="cosine",
         bf16=args.bf16,
+        gradient_checkpointing=args.gradient_checkpointing,
         eval_strategy="steps",
         eval_steps=args.eval_steps,
         save_strategy="steps",

@@ -14,9 +14,10 @@
 
 ```text
 gpt2-zh-pretrain/
-├── requirements.txt        # 依赖（不重装 torch，保留镜像预装的 PyTorch-ROCm）
+├── requirements.txt        # 依赖（不重装 torch，保留镜像预装的 PyTorch）
 ├── scripts/
-│   └── run_mi300x.sh       # MI300X 一键运行脚本
+│   ├── run_mi300x.sh       # AMD MI300X 192G 一键运行脚本
+│   └── run_a10_24g.sh      # NVIDIA A10 24G 一键运行脚本
 └── src/
     ├── download_data.py    # ModelScope 数据集下载
     ├── train_tokenizer.py  # 中文 BPE 分词器训练
@@ -40,9 +41,16 @@ pip install -r requirements.txt
 
 ### 2. 一键运行（默认使用中文维基百科 `AI-ModelScope/wikipedia-cn-20230720-filtered`）
 
-```bash
-bash scripts/run_mi300x.sh
-```
+* **AMD MI300X 192GB**：
+  ```bash
+  bash scripts/run_mi300x.sh
+  ```
+* **NVIDIA A10 24GB**（`batch_size=8` + `grad_accum=8`，等效总 batch=64，原生 BF16）：
+  ```bash
+  bash scripts/run_a10_24g.sh
+  # 如果想在 A10 24G 上跑 GPT-2 Medium (335M)，开启梯度检查点即可：
+  MODEL_SIZE=medium BATCH_SIZE=4 GRAD_ACCUM=16 GRAD_CKPT=1 bash scripts/run_a10_24g.sh
+  ```
 
 ### 3. 或分步执行（推荐，方便观察每一步输出）
 
