@@ -4,7 +4,7 @@ set -euo pipefail
 # ======================== 配置区（默认中文维基百科，可按需覆写） ========================
 DATASET_ID="${DATASET_ID:-AI-ModelScope/wikipedia-cn-20230720-filtered}"
 DATA_FORMAT="${DATA_FORMAT:-json}"                                          # json / parquet / text
-DATA_GLOB="${DATA_GLOB:-./data/raw/wikipedia-cn-20230720-filtered.json}"    # 精确匹配语料文件，避免混入元信息 json
+DATA_GLOB="${DATA_GLOB:-./data/raw/**/*.json*}"                             # 递归匹配语料文件（自动跳过 ModelScope 元信息 json）
 TEXT_COL="${TEXT_COL:-completion}"                                          # wikipedia-cn-20230720-filtered 的文本列名为 completion
 MODEL_SIZE="${MODEL_SIZE:-small}"            # tiny / small / medium / large
 BATCH_SIZE="${BATCH_SIZE:-64}"               # MI300X 192G 推荐 64~128

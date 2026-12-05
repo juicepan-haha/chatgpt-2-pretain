@@ -60,6 +60,21 @@ def parse_args():
     return parser.parse_args()
 
 
+def _is_modelscope_meta_json(path: str) -> bool:
+    name = os.path.basename(path)
+    if name in {"configuration.json", "dataset_infos.json", "dataset_info.json"} or name.endswith("_meta.json"):
+        return True
+    try:
+        if os.path.getsize(path) < 10 * 1024:
+            with open(path, "r", encoding="utf-8", errors="ignore") as f:
+                head = f.read(256).lstrip()
+            if head.startswith('{"default"') or head.startswith("{'default'"):
+                return True
+    except OSError:
+        pass
+    return False
+
+
 def main():
     args = parse_args()
 
@@ -78,10 +93,11 @@ def main():
 
     # 2. 加载并切分数据
     matched = sorted(glob.glob(args.data_files, recursive=True))
-    meta_names = {"configuration.json", "dataset_infos.json", "dataset_info.json"}
-    matched = [p for p in matched if os.path.basename(p) not in meta_names and not os.path.basename(p).endswith("_meta.json")]
+    if args.data_format == "json":
+        matched = [p for p in matched if not _is_modelscope_meta_json(p)]
     if not matched:
         raise FileNotFoundError(f"未找到匹配的数据文件: {args.data_files}")
+    print(f"[Data] 匹配到 {len(matched)} 个语料文件，首文件: {matched[0]} ({os.path.getsize(matched[0]) / 1e6:.1f} MB)")
 
     raw_ds = load_dataset(args.data_format, data_files=matched, split="train")
     if args.text_col not in raw_ds.column_names:
