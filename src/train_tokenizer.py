@@ -24,6 +24,8 @@ def parse_args():
 def main():
     args = parse_args()
     matched = sorted(glob.glob(args.data_files, recursive=True))
+    meta_names = {"configuration.json", "dataset_infos.json", "dataset_info.json"}
+    matched = [p for p in matched if os.path.basename(p) not in meta_names and not os.path.basename(p).endswith("_meta.json")]
     if not matched:
         raise FileNotFoundError(f"未找到匹配的数据文件: {args.data_files}")
     print(f"[Tokenizer] 匹配到 {len(matched)} 个文件，首文件: {matched[0]}")

@@ -3,9 +3,9 @@ set -euo pipefail
 
 # ======================== 配置区（NVIDIA A10 24GB 优化配置） ========================
 DATASET_ID="${DATASET_ID:-AI-ModelScope/wikipedia-cn-20230720-filtered}"
-DATA_FORMAT="${DATA_FORMAT:-json}"           # json / parquet / text
-DATA_GLOB="${DATA_GLOB:-./data/raw/*.json*}" # 兼容 .json 与 .jsonl
-TEXT_COL="${TEXT_COL:-completion}"           # wikipedia-cn-20230720-filtered 的文本列名为 completion
+DATA_FORMAT="${DATA_FORMAT:-json}"                                          # json / parquet / text
+DATA_GLOB="${DATA_GLOB:-./data/raw/wikipedia-cn-20230720-filtered.json}"    # 精确匹配语料文件，避免混入元信息 json
+TEXT_COL="${TEXT_COL:-completion}"                                          # wikipedia-cn-20230720-filtered 的文本列名为 completion
 MODEL_SIZE="${MODEL_SIZE:-small}"            # 24G 推荐 small（若跑 medium 请开启 GRAD_CKPT=1）
 BLOCK_SIZE="${BLOCK_SIZE:-1024}"             # 上下文长度
 BATCH_SIZE="${BATCH_SIZE:-8}"                # A10 24G 安全单步 batch_size
