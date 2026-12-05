@@ -154,8 +154,14 @@ def main():
     model = GPT2LMHeadModel(config)
     print(f"[Model] GPT-2 {args.model_size} 随机初始化完成，总参数量: {model.num_parameters() / 1e6:.2f}M")
 
-    # 5. 训练配置与启动
+    # 5. 训练配置与启动（手动换算整数 warmup_steps，兼容 transformers v4 & v5）
     ckpt_dir = os.path.join(args.output_dir, "checkpoints")
+    world_size = max(1, torch.cuda.device_count()) if torch.cuda.is_available() else 1
+    steps_per_epoch = max(1, math.ceil(len(lm_train) / (args.batch_size * args.grad_accum * world_size)))
+    total_steps = max(1, int(steps_per_epoch * args.num_train_epochs))
+    warmup_steps = int(total_steps * args.warmup_ratio)
+    print(f"[Train] 预计总步数: {total_steps}, Warmup 步数: {warmup_steps}")
+
     training_args = TrainingArguments(
         output_dir=ckpt_dir,
         num_train_epochs=args.num_train_epochs,
@@ -167,7 +173,7 @@ def main():
         adam_beta1=0.9,
         adam_beta2=0.95,
         max_grad_norm=1.0,
-        warmup_ratio=args.warmup_ratio,
+        warmup_steps=warmup_steps,
         lr_scheduler_type="cosine",
         bf16=args.bf16,
         gradient_checkpointing=args.gradient_checkpointing,

@@ -22,13 +22,17 @@ python src/download_data.py \
   --local_dir ./data/raw
 
 echo ">>> [2/4] 从头训练中文 BPE 分词器 (32k)"
-python src/train_tokenizer.py \
-  --data_format "${DATA_FORMAT}" \
-  --data_files "${DATA_GLOB}" \
-  --text_col "${TEXT_COL}" \
-  --max_samples 50000 \
-  --vocab_size 32000 \
-  --output_dir ./outputs/tokenizer
+if [ -f "./outputs/tokenizer/tokenizer.json" ]; then
+  echo "[Skip] 检测到已存在 ./outputs/tokenizer/tokenizer.json，跳过分词器训练"
+else
+  python src/train_tokenizer.py \
+    --data_format "${DATA_FORMAT}" \
+    --data_files "${DATA_GLOB}" \
+    --text_col "${TEXT_COL}" \
+    --max_samples 50000 \
+    --vocab_size 32000 \
+    --output_dir ./outputs/tokenizer
+fi
 
 echo ">>> [3/4] 从头预训练 GPT-2 (${MODEL_SIZE})"
 python src/pretrain.py \
