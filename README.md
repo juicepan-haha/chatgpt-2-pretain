@@ -1,0 +1,93 @@
+# 中文 GPT-2 从头预训练实验（ModelScope + AMD MI300X 192G）
+
+本仓库用于完整体验**从头预训练（Pre-training from Scratch）中文 GPT-2** 的全流程：
+
+1. 从 ModelScope 下载中文纯文本数据集
+2. 从头训练中文 Byte-Level BPE 分词器（32k 词表）
+3. 文本分词与定长打包（Packing）
+4. 随机初始化 GPT-2（支持 `tiny` / `small` / `medium` / `large`）并启用 **BF16** 预训练
+5. 计算验证集困惑度（Perplexity）并进行中文续写测试
+
+---
+
+## 目录结构
+
+```text
+gpt2-zh-pretrain/
+├── requirements.txt        # 依赖（不重装 torch，保留镜像预装的 PyTorch-ROCm）
+├── scripts/
+│   └── run_mi300x.sh       # MI300X 一键运行脚本
+└── src/
+    ├── download_data.py    # ModelScope 数据集下载
+    ├── train_tokenizer.py  # 中文 BPE 分词器训练
+    ├── pretrain.py         # GPT-2 随机初始化与从头预训练
+    └── generate.py         # 续写推理测试
+```
+
+---
+
+## 在 ModelScope MI300X Notebook 上运行
+
+### 1. 拉取代码并安装依赖
+
+```bash
+git clone https://github.com/juicepan-haha/chatgpt-2-pretain.git
+cd chatgpt-2-pretain
+pip install -r requirements.txt
+```
+
+> 注意：ModelScope 的 MI300X 镜像已预装 PyTorch-ROCm，请勿额外 `pip install torch` 覆盖。
+
+### 2. 一键运行（默认使用中文维基百科 `AI-ModelScope/wikipedia-cn-20230720-filtered`）
+
+```bash
+bash scripts/run_mi300x.sh
+```
+
+### 3. 或分步执行（推荐，方便观察每一步输出）
+
+#### 第一步：下载中文维基百科数据集（约 524MB，25.4 万条）
+```bash
+python src/download_data.py \
+  --dataset_id AI-ModelScope/wikipedia-cn-20230720-filtered \
+  --mode snapshot \
+  --allow_patterns "*.json*" \
+  --local_dir ./data/raw
+```
+
+#### 第二步：从头训练中文 BPE 分词器
+```bash
+python src/train_tokenizer.py \
+  --data_format json \
+  --data_files "./data/raw/*.json*" \
+  --text_col completion \
+  --vocab_size 32000 \
+  --output_dir ./outputs/tokenizer
+```
+
+#### 第三步：从头预训练 GPT-2
+```bash
+python src/pretrain.py \
+  --data_format json \
+  --data_files "./data/raw/*.json*" \
+  --text_col completion \
+  --tokenizer_dir ./outputs/tokenizer \
+  --model_size small \
+  --block_size 1024 \
+  --batch_size 64 \
+  --num_train_epochs 2 \
+  --learning_rate 6e-4 \
+  --output_dir ./outputs/gpt2_zh_small
+```
+
+> MI300X 192G 显存下，也可以直接尝试 `--model_size medium`（335M）或 `--model_size large`（750M）。
+
+#### 第四步：测试生成效果（也可对比不同 checkpoint）
+```bash
+python src/generate.py --model_dir ./outputs/gpt2_zh_small/final_model
+
+# 对比早期 checkpoint（需指定 --tokenizer_dir）
+python src/generate.py \
+  --model_dir ./outputs/gpt2_zh_small/checkpoints/checkpoint-200 \
+  --tokenizer_dir ./outputs/tokenizer
+```

@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Data, outputs & checkpoints
+data/
+outputs/
+*.bin
+*.safetensors
+*.pt
+*.pth
+*.jsonl
+*.parquet
+!requirements.txt
+
+# Logs & cache
+logs/
+wandb/
+.cache/
+*.log
+.DS_Store
