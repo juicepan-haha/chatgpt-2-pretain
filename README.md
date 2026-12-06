@@ -22,7 +22,8 @@ gpt2-zh-pretrain/
     ├── download_data.py    # ModelScope 数据集下载
     ├── train_tokenizer.py  # 中文 BPE 分词器训练
     ├── pretrain.py         # GPT-2 随机初始化与从头预训练
-    └── generate.py         # 续写推理测试
+    ├── generate.py         # 批量续写推理脚本
+    └── test_model.py       # 交互式流式续写 + 困惑度(PPL)基准测试脚本
 ```
 
 ---
@@ -90,12 +91,11 @@ python src/pretrain.py \
 
 > MI300X 192G 显存下，也可以直接尝试 `--model_size medium`（335M）或 `--model_size large`（750M）。
 
-#### 第四步：测试生成效果（也可对比不同 checkpoint）
+#### 第四步：测试生成效果（交互式流式输出 + PPL 检验）
 ```bash
-python src/generate.py --model_dir ./outputs/gpt2_zh_small/final_model
+# 自动定位最新训练好的模型，先跑 5 道中文百科测试 + PPL 对比，随后进入交互模式
+python src/test_model.py
 
-# 对比早期 checkpoint（需指定 --tokenizer_dir）
-python src/generate.py \
-  --model_dir ./outputs/gpt2_zh_small/checkpoints/checkpoint-200 \
-  --tokenizer_dir ./outputs/tokenizer
+# 也可手动指定任意 checkpoint 对比
+python src/test_model.py --model_dir ./outputs/gpt2_zh_medium/checkpoints/checkpoint-1000
 ```
