@@ -3,7 +3,6 @@
 import argparse
 import os
 from modelscope.hub.snapshot_download import snapshot_download
-from modelscope.msdatasets import MsDataset
 
 
 def parse_args():
@@ -34,6 +33,8 @@ def main():
         )
         print(f"[Done] 数据已保存到: {path}")
     else:
+        from modelscope.msdatasets import MsDataset
+
         print(f"[Download] 使用 MsDataset 加载 {args.dataset_id} (split={args.split})")
         kwargs = {"split": args.split}
         if args.subset_name:
