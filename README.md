@@ -23,7 +23,8 @@ gpt2-zh-pretrain/
     ├── train_tokenizer.py  # 中文 BPE 分词器训练
     ├── pretrain.py         # GPT-2 随机初始化与从头预训练
     ├── generate.py         # 批量续写推理脚本
-    └── test_model.py       # 交互式流式续写 + 困惑度(PPL)基准测试脚本
+    ├── test_model.py       # 交互式流式续写 + 困惑度(PPL)基准测试脚本
+    └── bench_gpu.py        # 硬件规格查询与 GPU 算力/带宽实测脚本
 ```
 
 ---
